@@ -1,0 +1,24 @@
+# Maxfiy sozlamalar (.env)
+.env
+.env.*
+!.env.example
+
+# SQLite baza va instance papkasi
+instance/
+*.db
+*.sqlite3
+
+# Python virtual muhit va kesh
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# macOS va tahrirlovchi fayllari
+.DS_Store
+.vscode/
+.idea/
+
+# Loglar
+*.log

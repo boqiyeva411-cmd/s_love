@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Yulduzli Koinot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <h1>✨ Koinot Boshqaruvi</h1>
+      <div>
+        <a href="/" target="_blank" class="btn-outline">Saytni ko‘rish</a>
+        <a href="/admin/logout" class="btn-outline danger">Chiqish</a>
+      </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="stats-grid">
+      <div class="card stat"><span>Jami tashriflar</span><strong>{{ total_visits }}</strong></div>
+      <div class="card stat"><span>Yulduzchalar soni</span><strong>{{ stars|length }}</strong></div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Yangi yulduzcha qo'shish -->
+      <div class="card">
+        <h3>Yangi yulduzcha qo‘shish</h3>
+        <form method="POST" action="/admin/stars/add">
+          <input type="text" name="title" placeholder="Sarlavha (masalan: Tabassuming)" required />
+          <textarea name="message" rows="3" placeholder="Maxfiy xabar matni..." required></textarea>
+          <div class="row">
+            <input type="text" name="icon" value="✨" placeholder="Emoji" />
+            <input type="number" name="pos_x" value="50" min="10" max="90" placeholder="X %" />
+            <input type="number" name="pos_y" value="50" min="15" max="85" placeholder="Y %" />
+          </div>
+          <button type="submit" class="btn">Qo‘shish</button>
+        </form>
+      </div>
+
+      <!-- Sayt sozlamalari -->
+      <div class="card">
+        <h3>Asosiy sozlamalar & Final syurpriz</h3>
+        <form method="POST" action="/admin/settings">
+          <input type="text" name="intro_heading" value="{{ settings.intro_heading }}" placeholder="Kirish sarlavhasi" />
+          <textarea name="intro_subtitle" rows="2">{{ settings.intro_subtitle }}</textarea>
+          <input type="text" name="final_title" value="{{ settings.final_title }}" placeholder="Final sarlavhasi" />
+          <textarea name="final_message" rows="3">{{ settings.final_message }}</textarea>
+          <input type="text" name="reaction_question" value="{{ settings.reaction_question }}" placeholder="Oxirgi savol" />
+          <button type="submit" class="btn">Saqlash</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Yulduzchalar ro'yxati -->
+    <div class="card mt">
+      <h3>Mavjud yulduzchalar</h3>
+      <table>
+        <thead><tr><th>Emoji</th><th>Sarlavha</th><th>Matn</th><th>Joylashuv</th><th></th></tr></thead>
+        <tbody>
+          {% for s in stars %}
+          <tr>
+            <td>{{ s.icon }}</td>
+            <td><strong>{{ s.title }}</strong></td>
+            <td>{{ s.message }}</td>
+            <td>{{ s.pos_x }}% / {{ s.pos_y }}%</td>
+            <td>
+              <form method="POST" action="/admin/stars/{{ s.id }}/delete">
+                <button class="btn-outline danger small">O‘chirish</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Tashriflar tarixi -->
+    <div class="card mt">
+      <h3>Oxirgi tashriflar</h3>
+      <table>
+        <thead><tr><th>#</th><th>Vaqt</th><th>Ochgan yulduzlari</th><th>Reaksiyasi</th></tr></thead>
+        <tbody>
+          {% for v in visits %}
+          <tr>
+            <td>{{ v.id }}</td>
+            <td>{{ v.visited_at }}</td>
+            <td>{{ v.opened_count }} / {{ stars|length }}</td>
+            <td>{{ v.final_reaction }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4">Hozircha tashriflar yo‘q.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

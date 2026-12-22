@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>{{ settings.site_title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Kosmik tumanlik, paralaks yulduzlar, konstellatsiya chiziqlari va uchqunlar -->
+  <canvas id="cosmosCanvas"></canvas>
+
+  <!-- Yengil kino donadorligi (film grain overlay) -->
+  <div class="grain-overlay"></div>
+
+  <!-- Fon musiqasi -->
+  <audio id="bgMusic" src="{{ settings.music_url }}" loop playsinline preload="auto"></audio>
+
+  <!-- 1. Kirish ekrani: Minimalizm va intriga -->
+  <section id="introScreen" class="screen active">
+    <div class="intro-content">
+      <div class="whisper-line"></div>
+      <p class="eyebrow">Tungi osmon arxivi</p>
+      <h1 class="serif-title">{{ settings.intro_heading }}</h1>
+      <p class="typewriter-text" id="introSubtitle" data-text="{{ settings.intro_subtitle }}"></p>
+      <button id="startBtn" class="orb-trigger" aria-label="Boshlash">
+        <span class="orb-ring"></span>
+        <span class="orb-core"></span>
+        <span class="orb-label">Kirish</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. Interaktiv Konstellatsiya -->
+  <section id="universeScreen" class="screen">
+    <header class="minimal-hud">
+      <div class="hud-left">
+        <span class="hud-dot"></span>
+        <span id="hudStatus">Birinchi nurni bosing</span>
+      </div>
+      <div class="hud-right">
+        <span id="progressCount" class="progress-num">00 / {{ "%02d"|format(stars|length) }}</span>
+        <button id="musicToggle" class="audio-btn" aria-label="Ovoz">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Yulduzlar (emoji yo'q — sof yorug'lik nuqtalari) -->
+    <div class="constellation-layer" id="starsLayer">
+      {% for star in stars %}
+      <button
+        class="celestial-node"
+        data-id="{{ star.id }}"
+        data-index="{{ loop.index0 }}"
+        data-title="{{ star.title }}"
+        data-x="{{ star.pos_x }}"
+        data-y="{{ star.pos_y }}"
+        style="left: {{ star.pos_x }}%; top: {{ star.pos_y }}%;"
+        aria-label="{{ star.title }}"
+      >
+        <span class="node-halo"></span>
+        <span class="node-core"></span>
+        <span class="node-meta">
+          <span class="node-num">0{{ loop.index }}</span>
+          <span class="node-name">{{ star.title }}</span>
+        </span>
+      </button>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 3. Kino uslubidagi xabar ochilishi -->
+  <div id="starModal" class="cinematic-overlay hidden" role="dialog" aria-modal="true">
+    <div class="reveal-card">
+      <div class="reveal-index" id="modalIndex">01</div>
+      <h2 class="serif-subtitle" id="modalTitle"></h2>
+      <div class="hairline"></div>
+      <p class="reveal-message" id="modalMessage"></p>
+      <button id="closeModalBtn" class="ghost-btn">Keyingi yulduzga o‘tish</button>
+    </div>
+  </div>
+
+  <!-- 4. Final Syurpriz -->
+  <div id="finalModal" class="cinematic-overlay hidden" role="dialog" aria-modal="true">
+    <div class="reveal-card final-reveal">
+      <div class="final-badge">Konstellatsiya yakunlandi</div>
+      <h2 class="serif-subtitle">{{ settings.final_title }}</h2>
+      <div class="hairline gold"></div>
+      <p class="reveal-message">{{ settings.final_message }}</p>
+
+      <div class="reaction-zone">
+        <p class="reaction-prompt">{{ settings.reaction_question }}</p>
+        <div class="reaction-actions" id="reactionBtns">
+          <button class="ghost-btn gold-btn reaction-btn" data-value="Juda ta’sirli chiqdi">Juda ta’sirli chiqdi</button>
+          <button class="ghost-btn reaction-btn" data-value="Ha, yoqdi">Ha, yoqdi</button>
+        </div>
+        <p id="reactionThanks" class="reaction-saved hidden">Javobing shu tungi osmonda saqlandi.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.TOTAL_STARS = {{ stars|length }};
+  </script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
