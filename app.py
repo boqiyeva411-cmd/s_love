@@ -195,6 +195,31 @@ def add_star():
     return redirect(url_for("admin_dashboard"))
 
 
+@app.route("/admin/stars/<int:star_id>/edit", methods=["POST"])
+@login_required
+def edit_star(star_id):
+    title = request.form.get("title", "").strip()
+    message = request.form.get("message", "").strip()
+    icon = request.form.get("icon", "✨").strip() or "✨"
+    pos_x = max(10, min(90, int(request.form.get("pos_x") or 50)))
+    pos_y = max(15, min(85, int(request.form.get("pos_y") or 50)))
+
+    if title and message:
+        conn = get_db()
+        conn.execute(
+            """
+            UPDATE stars
+            SET title = ?, message = ?, icon = ?, pos_x = ?, pos_y = ?
+            WHERE id = ?
+            """,
+            (title, message, icon, pos_x, pos_y, star_id),
+        )
+        conn.commit()
+        conn.close()
+        flash("Yulduzcha yangilandi!", "success")
+    return redirect(url_for("admin_dashboard"))
+
+
 @app.route("/admin/stars/<int:star_id>/delete", methods=["POST"])
 @login_required
 def delete_star(star_id):

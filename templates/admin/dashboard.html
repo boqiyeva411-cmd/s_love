@@ -61,7 +61,15 @@
     <div class="card mt">
       <h3>Mavjud yulduzchalar</h3>
       <table>
-        <thead><tr><th>Emoji</th><th>Sarlavha</th><th>Matn</th><th>Joylashuv</th><th></th></tr></thead>
+        <thead>
+          <tr>
+            <th>Emoji</th>
+            <th>Sarlavha</th>
+            <th>Matn</th>
+            <th>Joylashuv</th>
+            <th>Amallar</th>
+          </tr>
+        </thead>
         <tbody>
           {% for s in stars %}
           <tr>
@@ -69,8 +77,19 @@
             <td><strong>{{ s.title }}</strong></td>
             <td>{{ s.message }}</td>
             <td>{{ s.pos_x }}% / {{ s.pos_y }}%</td>
-            <td>
-              <form method="POST" action="/admin/stars/{{ s.id }}/delete">
+            <td style="white-space: nowrap;">
+              <button
+                type="button"
+                class="btn-outline small edit-btn"
+                data-id="{{ s.id }}"
+                data-icon="{{ s.icon }}"
+                data-title="{{ s.title }}"
+                data-message="{{ s.message }}"
+                data-x="{{ s.pos_x }}"
+                data-y="{{ s.pos_y }}"
+              >Tahrirlash</button>
+
+              <form method="POST" action="/admin/stars/{{ s.id }}/delete" style="display:inline;">
                 <button class="btn-outline danger small">O‘chirish</button>
               </form>
             </td>
@@ -100,5 +119,46 @@
       </table>
     </div>
   </div>
+
+  <!-- Tahrirlash modali -->
+  <div id="editModal" style="display:none; position:fixed; inset:0; background:rgba(4,6,12,0.75); z-index:50; align-items:center; justify-content:center; padding:20px;">
+    <div class="card" style="width:100%; max-width:440px;">
+      <h3 style="margin-top:0;">Yulduzchani tahrirlash</h3>
+      <form id="editForm" method="POST">
+        <input type="text" name="title" id="editTitle" placeholder="Sarlavha" required />
+        <textarea name="message" id="editMessage" rows="4" placeholder="Maxfiy xabar matni..." required></textarea>
+        <div class="row">
+          <input type="text" name="icon" id="editIcon" placeholder="Emoji" />
+          <input type="number" name="pos_x" id="editX" min="10" max="90" placeholder="X %" />
+          <input type="number" name="pos_y" id="editY" min="15" max="85" placeholder="Y %" />
+        </div>
+        <div style="display:flex; gap:10px; margin-top:6px;">
+          <button type="submit" class="btn">Saqlash</button>
+          <button type="button" class="btn-outline" id="cancelEdit">Bekor qilish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const editModal = document.getElementById("editModal");
+    const editForm = document.getElementById("editForm");
+
+    document.querySelectorAll(".edit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        editForm.action = `/admin/stars/${btn.dataset.id}/edit`;
+        document.getElementById("editTitle").value = btn.dataset.title;
+        document.getElementById("editMessage").value = btn.dataset.message;
+        document.getElementById("editIcon").value = btn.dataset.icon;
+        document.getElementById("editX").value = btn.dataset.x;
+        document.getElementById("editY").value = btn.dataset.y;
+        editModal.style.display = "flex";
+      });
+    });
+
+    document.getElementById("cancelEdit").addEventListener("click", () => {
+      editModal.style.display = "none";
+    });
+  </script>
 </body>
 </html>
